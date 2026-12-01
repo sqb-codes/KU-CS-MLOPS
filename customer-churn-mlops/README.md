@@ -10,6 +10,7 @@ manual model-promotion step.
 ```
 customer-churn-mlops/
 ├── data/raw/Telco-Customer-Churn.csv   # input data (git-ignored, not committed)
+├── data/retraining/                    # simulated batches (generated, git-ignored)
 ├── src/
 │   ├── config.py           # paths + local MLflow settings
 │   ├── data_loader.py      # load CSV, check required columns
@@ -17,7 +18,8 @@ customer-churn-mlops/
 │   ├── trainer.py          # 3 candidate Pipelines, train + validate
 │   ├── evaluator.py        # metrics, confusion matrix, model selection
 │   ├── predict.py          # load saved pipeline, score raw records
-│   └── model_registry.py   # manual register / promote (separate from training)
+│   ├── model_registry.py   # manual register / promote (separate from training)
+│   └── retraining_data.py  # SIMULATED retraining batches (historical + 2 batches)
 ├── tests/                  # pytest suite
 ├── train.py                # training entry point
 ├── models/                 # saved pipeline + metadata (generated, git-ignored)
@@ -180,7 +182,71 @@ Without `--replace-existing`, `promote` refuses to overwrite an existing champio
 
 ---
 
+## Retraining data preparation (simulated batches)
+
+To practise automated retraining, `src/retraining_data.py` splits the static
+IBM dataset into three non-overlapping partitions:
+
+| File | Share | Purpose |
+|------|-------|---------|
+| `data/retraining/historical.csv` | 70% | data the first model is trained on |
+| `data/retraining/batch_001.csv` | 15% | first simulated "incoming" batch |
+| `data/retraining/batch_002.csv` | 15% | second simulated "incoming" batch |
+| `data/retraining/metadata.json` | — | record counts, churn rates, seed, SHA-256 checksums, `"simulated": true` |
+
+> **These batches are simulated.** They are a random re-partitioning of the
+> same static snapshot, not real future customers, and they contain no real
+> time ordering or data drift.
+
+How the split works:
+
+- **Two seeded, stratified splits on `Churn`** (seeds 42 and 43): every partition keeps the ~26.5% churn rate, and the same seed always produces byte-identical files.
+- **Raw rows, written unchanged:** no cleaning or encoding, so `TotalCharges=" "` and `84` stay exactly as in the source file. Preprocessing stays inside the model pipeline.
+- **Validated before writing:** no missing labels, both classes present in every partition, no customer ID duplicated within or across partitions, and every source record used exactly once.
+- **Data only:** this step does not train, register or promote any model, and does not touch MLflow.
+
+### macOS (zsh/bash)
+
+```bash
+cd customer-churn-mlops
+source .venv/bin/activate              # or: source ../kiet-env/bin/activate
+
+python -m src.retraining_data          # default seed 42 -> data/retraining/
+python -m src.retraining_data --seed 7 --output-dir data/retraining_seed7
+python -m pytest -q tests/test_retraining_data.py
+```
+
+### Windows (PowerShell)
+
+```powershell
+cd customer-churn-mlops
+.\.venv\Scripts\Activate.ps1          # or: ..\kiet-env\Scripts\Activate.ps1
+
+python -m src.retraining_data
+python -m src.retraining_data --seed 7 --output-dir data\retraining_seed7
+python -m pytest -q tests\test_retraining_data.py
+```
+
+Expected output:
+
+```
+SIMULATED retraining batches (not real future customer data)
+Seed: 42   Source records: 7043
+
+partition     records  churn_yes  churn_rate
+historical       4930       1308      0.2653
+batch_001        1056        280      0.2652
+batch_002        1057        281      0.2658
+
+Validation passed. Files written to: .../customer-churn-mlops/data/retraining
+```
+
+Re-running with the same seed overwrites the files with identical content.
+Only `created_at_utc` in `metadata.json` changes.
+
+---
+
 ## What is intentionally not committed
 
-`.gitignore` excludes raw data, saved models, reports, `mlflow.db`, `mlruns/`
+`.gitignore` excludes raw data, simulated retraining batches, saved models, reports, `mlflow.db`, `mlruns/`
 and `.env` files. Recreate them locally by running `python train.py`.
