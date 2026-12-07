@@ -45,6 +45,19 @@ def retieve_documents(vector_store, query, top_k=3):
     return docs
 
 
+def get_context(vector_store, query, top_k=3):
+    results = retieve_documents(vector_store, query, top_k)
+    context_parts = []
+    sources = []
+    for doc in results:
+        source = os.path.basename(doc.metadata.get("source", "Unknown"))
+        context_parts.append(
+            f"Source: {source}\nContent: {doc.page_content}"
+        )
+        sources.append(source)
+    context = "\n\n".join(context_parts)
+    return context, sources
+
 # question = "What is the refund policy for online purchases?"
 # vector_store = create_vector_store()
 # results = retieve_documents(vector_store, question)
