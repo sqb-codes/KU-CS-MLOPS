@@ -1,0 +1,84 @@
+LLMOps
+
+- llmops is the engineering discipline of building, deploying, monitoring, evaluating, and continuously improving applications that are powered by LLMs
+
+MLOps - focuses on managing machine learning models and lifecycle
+LLMOps - extends the lifecycle to applications involving LLMs, prompts, RAGs, agents, embeddings and model APIs
+
+
+Expectations:
+- Build production-ready LLM appplication using APIs, open-source models and RAG
+- Versions and manage prompts, datasets, models and application configurations
+- Evaluate LLM outputs for correctness, relevance, hallucination and safety
+- Deploy LLM applications using Docker, AWS and Kubernetes
+- Monitor latency, token usage, costs, errors, and user feedbacks
+- Implement security controls, guardrails, and data privacy protections
+- Automate the evalution, deployment, and model or prompt updates through CI/CD
+
+
+LLMOps lifecycle and architecture
+1. Build
+- Data, Prompts, Models, RAGs, Agents
+2. Test and evaluate
+- Datasets, Quality metrics, Safety, Regression tests
+3. Deploy
+- CI/CD, Docker, cLOUD, Kubernetes, API gateway
+4. Monitor
+- Traces, Quality check, Latency, Cost
+5. CI - Continuous improvement
+- Fix failures, Improve prompts, re-evaluate
+
+
+Projects
+Beginner:
+Production-ready LLM API
+- Build a FastAPI application that uses an LLM to summarise, classify requests, and generate structured responses
+Skills: Pydantic, FastAPI, retires, rate limiting, token usage logging, Docker and unit tests
+
+Intermediate:
+Enterprise RAG Knowledge Assistant
+- Create a chatbot that answers questions from a company document with citation, and source references
+Skills: Ingestion Pipeline, Chunking, Embedding, VectorDB, Retrieval eval
+
+LLM Evaluation and Observability Platform
+- Build an eval pipeline that compares prompt and model versions, track failures, and produce quality and cost reports.
+Skills: LangFuse, MlFlow, Ragas, evaluation datasets, traces, token accounting
+
+
+Advanced:
+Agentic Customer Support Copilot
+- Build an agent that searches Knowledge base, checks order information, prepares a response and escalate complex cases for human approval
+Skills: LangGraph, Tool Calling, State management, Retries, Memory, Human-in-the-loop, Agent tracing and tool failure recovery
+
+
+=======================================
+
+AI Support Copilot
+- Lightweight support assistant for a fictional e-comm company
+
+Tech stack:
+UI - Streamlit
+LLM - Gemini
+RAG - LangChain
+Vector DB - FAISS
+Evaluation - Ragas + Pytest
+Observability - LangFuse
+Containerisation - Docker
+Version Control - GitHub
+
+
+
+1. Basic setup
+2. Gemini API Integration
+3. Streamlit UI
+4. RAG with LangChain
+5. Vector DB with FAISS
+6. Evaluation with Ragas and Pytest
+
+RAG - Retrieval Augmented Generation
+1. Create a small knowledge base with product and return policy documents
+2. Load the documents and split them into chunks
+3. Generate embeddings and create FAISS vector index
+4. Retrieve relevant documents for each customer question
+5. Pass the retrieved documents to the LLM for generating a response
+
