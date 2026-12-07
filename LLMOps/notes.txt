@@ -82,3 +82,16 @@ RAG - Retrieval Augmented Generation
 4. Retrieve relevant documents for each customer question
 5. Pass the retrieved documents to the LLM for generating a response
 
+
+FAISS - Facebook AI Similarity Search
+- Developed by Meta for fast similarity search and clustering of dense vectors
+- Works in-memory and on-disk, supports CPU and GPU, and can handle large datasets
+
+How it works?
+- Vector indexing: FAISS organizes high-dimensional vectors into an index structure that allows for efficient similarity search.
+- Similarity metrics: It finds the nearest neighbors to a query vector using Euclidean distance, cosine similarity, or other distance metrics.
+- Compression and quantization: FAISS can compress vectors to reduce memory usage and speed up search, using techniques like product quantization.
+
+
+Context Aware LLM + RAG Integration
+
