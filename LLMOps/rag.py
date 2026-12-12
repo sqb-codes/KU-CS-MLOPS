@@ -39,14 +39,14 @@ def create_vector_store():
     return vector_store
 
 
-def retieve_documents(vector_store, query, top_k=3):
+def retrieve_documents(vector_store, query, top_k=3):
     # 5. Retrieve relevant documents based on the query
     docs = vector_store.similarity_search(query, k=top_k)
     return docs
 
 
 def get_context(vector_store, query, top_k=3):
-    results = retieve_documents(vector_store, query, top_k)
+    results = retrieve_documents(vector_store, query, top_k)
     context_parts = []
     sources = []
     for doc in results:
